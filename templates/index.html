@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="ta">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AquaTrace - PL Batch Traceability</title>
+  <style>
+    body { font-family: Arial, sans-serif; max-width: 900px; margin: 30px auto; padding: 0 16px; background: #f4f8fb; }
+    h1, h2 { color: #0b4f6c; }
+    form { background: #fff; padding: 20px; border-radius: 8px; box-shadow: 0 2px 6px rgba(0,0,0,0.08); }
+    label { display: block; margin-top: 12px; font-weight: bold; }
+    input, textarea, select { width: 100%; padding: 8px; margin-top: 4px; border: 1px solid #ccc; border-radius: 4px; box-sizing: border-box; }
+    button { margin-top: 16px; padding: 10px 18px; background: #0b4f6c; color: #fff; border: none; border-radius: 4px; cursor: pointer; font-size: 15px; }
+    button:hover { background: #083a50; }
+    .card { background: #fff; padding: 14px; border-radius: 8px; margin-top: 12px; box-shadow: 0 1px 4px rgba(0,0,0,0.06); display: flex; justify-content: space-between; align-items: center; }
+    .card img { width: 80px; height: 80px; }
+    .badge { display: inline-block; padding: 3px 10px; border-radius: 12px; font-size: 12px; font-weight: bold; margin-left: 8px; }
+    .badge-clear { background: #dcfce7; color: #166534; border: 1px solid #86efac; }
+    .badge-alert { background: #fee2e2; color: #991b1b; border: 1px solid #fca5a5; }
+  </style>
+</head>
+<body>
+  <h1>AquaTrace — Hatchery to Pond Traceability</h1>
+  <p>புதிய PL Batch விவரங்களைப் பதிவு செய்து QR Code உருவாக்கவும்.</p>
+
+  <form method="POST">
+    <label>Hatchery பெயர்</label>
+    <input type="text" name="hatchery_name" required placeholder="உதாரணம்: Sunrise Shrimp Hatchery" />
+
+    <label>PL Stage</label>
+    <select name="pl_stage" required>
+      <option value="PL10">PL10</option>
+      <option value="PL12">PL12</option>
+      <option value="PL15">PL15</option>
+    </select>
+
+    <label>மொத்த PL எண்ணிக்கை</label>
+    <input type="number" name="pl_count" required placeholder="உதாரணம்: 500000" />
+
+    <label>Broodstock Origin (தாய் இறால் மூலம்)</label>
+    <input type="text" name="broodstock_origin" required placeholder="உதாரணம்: SPF Broodstock - Hawaii Line A" />
+
+    <label>PCR Disease Test Results (WSSV, IHHNV, TSV, AHPND/EMS, EHP)</label>
+    <textarea name="pcr_results" rows="2" required placeholder="உதாரணம்: WSSV: Negative, AHPND: Negative, EHP: Negative (அல்லது WSSV: Positive)"></textarea>
+
+    <label>Water Parameters (Salinity, pH, Temp, DO, Ammonia)</label>
+    <textarea name="water_params" rows="2" required placeholder="உதாரணம்: Salinity 28 ppt, pH 8.1, Temp 29.5°C, DO 6.8 ppm, Ammonia < 0.01 ppm"></textarea>
+
+    <label>Feeding History (Algae, Artemia, Micro-diet)</label>
+    <textarea name="feeding_history" rows="2" required placeholder="உதாரணம்: Zoea-Mysis Chaetoceros + Artemia nauplii, PL4+ flake/crumble feed"></textarea>
+
+    <button type="submit">Generate Batch & QR Code</button>
+  </form>
+
+  <h2>பதிவு செய்யப்பட்ட PL Batches</h2>
+  {% for b in batches %}
+    <div class="card">
+      <div>
+        <strong>{{ b.batch_code }}</strong>
+        {% if b.pcr_status == "ALERT" %}
+          <span class="badge badge-alert">PCR ALERT</span>
+        {% else %}
+          <span class="badge badge-clear">PCR CLEAR</span>
+        {% endif %}
+        — {{ b.hatchery_name }} ({{ b.pl_stage }}, {{ b.pl_count }} PLs)<br />
+        <small>Broodstock: {{ b.broodstock_origin }}</small><br />
+        <a href="{{ url_for('batch_detail', batch_code=b.batch_code) }}">முழு விவரம் & QR பார்க்க</a>
+      </div>
+      <img src="{{ url_for('static', filename='qrcodes/' + b.batch_code + '.png') }}" alt="QR {{ b.batch_code }}" />
+    </div>
+  {% else %}
+    <p>இன்னும் எந்த batch-ம் பதிவு செய்யப்படவில்லை.</p>
+  {% endfor %}
+</body>
+</html>
