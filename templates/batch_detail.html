@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="ta">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Batch {{ batch.batch_code }} — AquaTrace</title>
+  <style>
+    body { font-family: Arial, sans-serif; max-width: 720px; margin: 30px auto; padding: 0 16px; background: #f4f8fb; }
+    .box { background: #fff; padding: 22px; border-radius: 8px; box-shadow: 0 2px 6px rgba(0,0,0,0.08); }
+    .header-row { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+    .badge { display: inline-block; padding: 5px 12px; border-radius: 14px; font-size: 13px; font-weight: bold; }
+    .badge-clear { background: #dcfce7; color: #166534; border: 1px solid #86efac; }
+    .badge-alert { background: #fee2e2; color: #991b1b; border: 1px solid #fca5a5; }
+    .qr { text-align: center; margin: 16px 0; }
+    .qr img { width: 180px; height: 180px; border: 1px solid #ddd; padding: 6px; background: #fff; }
+    .row { margin: 10px 0; padding-bottom: 8px; border-bottom: 1px solid #eee; }
+    .label { font-weight: bold; color: #0b4f6c; display: block; margin-bottom: 3px; }
+    .actions { margin-top: 18px; display: flex; gap: 10px; flex-wrap: wrap; }
+    a.btn, button.btn { padding: 9px 15px; background: #0b4f6c; color: #fff; text-decoration: none; border: none; border-radius: 4px; cursor: pointer; font-size: 14px; }
+    button.btn-pdf { background: #15803d; }
+    button.btn-pdf:hover { background: #166534; }
+    a.btn:hover { background: #083a50; }
+
+    @media print {
+      body { background: #fff; margin: 0; padding: 0; }
+      .box { box-shadow: none; padding: 10px; }
+      .no-print { display: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="box">
+    <div class="header-row">
+      <h1 style="margin: 0;">Batch Report: {{ batch.batch_code }}</h1>
+      {% if batch.pcr_status == "ALERT" %}
+        <span class="badge badge-alert">PCR ALERT</span>
+      {% else %}
+        <span class="badge badge-clear">PCR CLEAR</span>
+      {% endif %}
+    </div>
+    <p>பதிவு நேரம்: {{ batch.created_at }}</p>
+
+    <div class="qr">
+      <img src="{{ url_for('static', filename=qr_rel_path) }}" alt="QR Code for {{ batch.batch_code }}" />
+      <div><small>இந்த QR Code-ஐ scan செய்தால் இந்தப் பக்கம் திறக்கும்</small></div>
+    </div>
+
+    <div class="row"><span class="label">Hatchery</span>{{ batch.hatchery_name }}</div>
+    <div class="row"><span class="label">PL Stage & Count</span>{{ batch.pl_stage }} — {{ batch.pl_count }} PLs</div>
+    <div class="row"><span class="label">Broodstock Origin</span>{{ batch.broodstock_origin }}</div>
+    <div class="row"><span class="label">PCR Disease Test Results</span>{{ batch.pcr_results }}</div>
+    <div class="row"><span class="label">Water Parameters</span>{{ batch.water_params }}</div>
+    <div class="row"><span class="label">Feeding History</span>{{ batch.feeding_history }}</div>
+
+    <div class="actions no-print">
+      <button type="button" class="btn btn-pdf" onclick="window.print()">Print / Save as PDF</button>
+      <a class="btn" href="{{ url_for('index') }}">← அனைத்து Batches / புதிய பதிவு</a>
+    </div>
+  </div>
+</body>
+</html>
