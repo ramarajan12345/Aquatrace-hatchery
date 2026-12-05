@@ -41,7 +41,7 @@
     <p>பதிவு நேரம்: {{ batch.created_at }}</p>
 
     <div class="qr">
-      <img src="{{ url_for('static', filename=qr_rel_path) }}" alt="QR Code for {{ batch.batch_code }}" />
+      <img src="{{ url_for('qr_image', batch_code=batch.batch_code) }}" alt="QR Code for {{ batch.batch_code }}" />
       <div><small>இந்த QR Code-ஐ scan செய்தால் இந்தப் பக்கம் திறக்கும்</small></div>
     </div>
 
