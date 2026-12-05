@@ -66,7 +66,7 @@
         <small>Broodstock: {{ b.broodstock_origin }}</small><br />
         <a href="{{ url_for('batch_detail', batch_code=b.batch_code) }}">முழு விவரம் & QR பார்க்க</a>
       </div>
-      <img src="{{ url_for('static', filename='qrcodes/' + b.batch_code + '.png') }}" alt="QR {{ b.batch_code }}" />
+      <img src="{{ url_for('qr_image', batch_code=b.batch_code) }}" alt="QR {{ b.batch_code }}" />
     </div>
   {% else %}
     <p>இன்னும் எந்த batch-ம் பதிவு செய்யப்படவில்லை.</p>
